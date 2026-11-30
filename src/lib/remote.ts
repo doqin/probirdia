@@ -311,6 +311,21 @@ export async function fetchGlossary(): Promise<{ proverbs: GlossaryEntry[]; word
   };
 }
 
+/** The /glossary page: every hard word, and the proverbs that a published game uses. */
+export async function fetchPublicGlossary(): Promise<{ proverbs: GlossaryEntry[]; words: GlossaryEntry[] }> {
+  const [rows, links] = await Promise.all([
+    allProverbs(),
+    client().from('game_proverb').select('proverb_id, game!inner(status)').eq('game.status', 'published'),
+  ]);
+  if (links.error) throw links.error;
+  const used = new Set((links.data ?? []).map((l) => l.proverb_id as string));
+  const entries = toGlossary(rows.filter((r) => r.kind === 'word' || used.has(r.id)));
+  return {
+    proverbs: entries.filter((e) => e.kind === 'proverb'),
+    words: entries.filter((e) => e.kind === 'word'),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // The editor
 // ---------------------------------------------------------------------------

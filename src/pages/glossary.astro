@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Glossary from '../components/Glossary.svelte';
+import { supabaseConfigured } from '../lib/supabase';
 import { loadAllGames, loadGlossary, loadWords, usedProverbSlugs } from '../lib/content';
 
 // glossary.csv holds every proverb ever written; show only the ones the current games use.
@@ -11,5 +12,5 @@ const words = loadWords();
 ---
 
 <Base title="Glossary">
-  <Glossary client:load entries={entries} words={words} lang="en" />
+  <Glossary client:load entries={entries} words={words} lang="en" remote={supabaseConfigured} />
 </Base>

@@ -3,11 +3,18 @@
   import { pick, type GlossaryEntry, type Lang } from '../lib/types';
   import { t } from '../i18n/ui';
 
+  import { fetchPublicGlossary } from '../lib/remote';
+
   let {
-    entries,
-    words = [],
+    entries: staticEntries,
+    words: staticWords = [],
     lang = 'en',
-  }: { entries: GlossaryEntry[]; words?: GlossaryEntry[]; lang?: Lang } = $props();
+    remote = false,
+  }: { entries: GlossaryEntry[]; words?: GlossaryEntry[]; lang?: Lang; remote?: boolean } = $props();
+
+  // With the content database connected the editor's words and proverbs live there, not in the CSVs.
+  let entries = $state<GlossaryEntry[]>(staticEntries);
+  let words = $state<GlossaryEntry[]>(staticWords);
 
   const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   let tab = $state<'proverbs' | 'words'>('proverbs');
@@ -33,6 +40,15 @@
 
   // Links from a word popup arrive as /glossary/#word-<slug>.
   onMount(async () => {
+    if (remote) {
+      try {
+        const g = await fetchPublicGlossary();
+        entries = g.proverbs;
+        words = g.words;
+      } catch {
+        // keep the build-time lists
+      }
+    }
     const hash = location.hash.slice(1);
     if (hash.startsWith('word-')) {
       tab = 'words';
