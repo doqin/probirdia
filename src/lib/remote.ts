@@ -70,6 +70,10 @@ export interface GameRow {
   description: string;
   description_vi: string | null;
   thumbnail: string | null;
+  /** Place on /games (lower first, ties by title). Absent before migration 0005. */
+  sort_order?: number;
+  /** Slug of the game that must be beaten first. Absent before migration 0005. */
+  requires?: string | null;
   relics: string[];
   positive_status: string[];
   start_key: string | null;
@@ -195,6 +199,7 @@ export function toGame(row: GameRow, scenes: SceneRow[], slugById: Map<string, s
     summary: required(row.summary, row.summary_vi, row.title),
     description: required(row.description, row.description_vi, row.summary || row.title),
     thumbnail: row.thumbnail ?? undefined,
+    requires: row.requires?.trim() || undefined,
     start: row.start_key?.trim() || ordered[0]?.key || '',
     relics: row.relics ?? [],
     positiveStatus: row.positive_status ?? [],
@@ -253,15 +258,25 @@ async function allProverbs(): Promise<ProverbRow[]> {
 }
 
 export async function fetchPublishedGames(): Promise<Game[]> {
-  const { data, error } = await client().from('game').select('*').eq('status', 'published').order('title');
+  const { data, error } = await client().from('game').select('*').eq('status', 'published');
   if (error) throw error;
-  const rows = (data ?? []) as GameRow[];
+  const rows = sortGameRows((data ?? []) as GameRow[]);
   if (!rows.length) return [];
   const [scenes, proverbs] = await Promise.all([scenesOf(rows.map((r) => r.id)), allProverbs()]);
   const ids = slugById(proverbs);
-  return rows
-    .map((row) => toGame(row, scenes.filter((s) => s.game_id === row.id), ids))
-    .sort((a, b) => a.title.en.localeCompare(b.title.en));
+  return rows.map((row) => toGame(row, scenes.filter((s) => s.game_id === row.id), ids));
+}
+
+/** The order of /games: the editor's arrangement first, then alphabetical for games sharing a place. */
+export function sortGameRows<T extends Pick<GameRow, 'title' | 'sort_order'>>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.title.localeCompare(b.title));
+}
+
+/** Just enough of a published game to name it on a lock screen. */
+export async function fetchGameTitle(slug: string): Promise<{ slug: string; title: string } | null> {
+  const { data, error } = await client().from('game').select('slug,title').eq('slug', slug).eq('status', 'published').maybeSingle();
+  if (error) throw error;
+  return data ? { slug: data.slug as string, title: data.title as string } : null;
 }
 
 export async function fetchPublishedGame(slug: string): Promise<Game | null> {
@@ -322,6 +337,13 @@ export async function fetchEditorGames(): Promise<GameRow[]> {
   const { data, error } = await client().from('game').select('*').order('updated_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as GameRow[];
+}
+
+/** Saves a new order for /games: the given ids, first to last. */
+export async function saveGameOrder(ids: string[]): Promise<void> {
+  const results = await Promise.all(ids.map((id, i) => client().from('game').update({ sort_order: i }).eq('id', id)));
+  const failed = results.find((r) => r.error);
+  if (failed?.error) throw failed.error;
 }
 
 export async function fetchEditorData(gameId: string): Promise<EditorData> {

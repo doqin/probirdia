@@ -20,7 +20,9 @@
     detachProverb,
     fetchEditorData,
     fetchEditorGames,
+    saveGameOrder,
     saveProverb,
+    sortGameRows,
     savePresentation,
     saveScene,
     saveWhyItFits,
@@ -40,6 +42,7 @@
   import { validateGame } from '../lib/validate-game';
   import { slugify } from '../lib/slug';
   import { withBase } from '../lib/url';
+  import { canRequire } from '../lib/progress';
   import { NO_CHAPTER, filterScenes, groupByChapter, orderScenes, positionBetween } from '../lib/scene-list';
 
   let session = $state<Session | null>(null);
@@ -179,6 +182,27 @@
     while (taken.has(`${clean}-${n}`)) n++;
     return `${clean}-${n}`;
   };
+
+  /** Every game in the order /games shows them (drafts included, so they can be placed before publishing). */
+  const arranged = $derived(sortGameRows(games));
+  /** Games this one may require: not itself and nothing that would loop back to it. */
+  const requirable = $derived.by(() => {
+    if (!data) return [];
+    const ok = new Set(canRequire(data.game.slug, games));
+    return arranged.filter((g) => ok.has(g.slug));
+  });
+
+  async function moveGame(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= arranged.length) return;
+    const ids = arranged.map((g) => g.id);
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    await guard(async () => {
+      await saveGameOrder(ids);
+      games = await fetchEditorGames();
+      say('Order saved.');
+    });
+  }
 
   const say = (message: string) => {
     notice = message;
@@ -784,6 +808,7 @@
                   description: String(form.get('description') ?? ''),
                   thumbnail: String(form.get('thumbnail') ?? '') || null,
                   start_key: String(form.get('start_key') ?? '') || null,
+                  requires: String(form.get('requires') ?? '') || null,
                 });
                 await refresh();
                 say('Settings saved.');
@@ -821,8 +846,33 @@
                 {/each}
               </select>
             </label>
+            <label>
+              <span>Players must beat this game first</span>
+              <select name="requires">
+                <option value="">(nothing: open from the start)</option>
+                {#each requirable as g (g.id)}
+                  <option value={g.slug} selected={g.slug === data.game.requires}>{g.title}{g.status === 'draft' ? ' (draft)' : ''}</option>
+                {/each}
+              </select>
+              <small class="hint">Beaten = reached the ending without losing all hearts, in that browser. Locked games still show on /games, greyed out.</small>
+            </label>
             <button class="btn" type="submit" disabled={busy}>Save settings</button>
           </form>
+
+          <section class="order" aria-label="Order on the games page">
+            <h3>Order on /games</h3>
+            <p class="hint">First = top left. Moves are saved right away.</p>
+            <ol>
+              {#each arranged as g, i (g.id)}
+                <li class:current={g.id === data.game.id}>
+                  <span class="order-title">{g.title}</span>
+                  {#if g.status === 'draft'}<span class="order-draft">draft</span>{/if}
+                  <button type="button" class="btn secondary" onclick={() => moveGame(i, -1)} disabled={busy || i === 0} aria-label={`Move ${g.title} up`}>↑</button>
+                  <button type="button" class="btn secondary" onclick={() => moveGame(i, 1)} disabled={busy || i === arranged.length - 1} aria-label={`Move ${g.title} down`}>↓</button>
+                </li>
+              {/each}
+            </ol>
+          </section>
         {:else}
           <div class="check">
             {#if problems.length}
@@ -928,6 +978,13 @@
 
   .settings { display: grid; gap: .7rem; max-width: 34rem; }
   .settings label { display: grid; gap: .25rem; font-weight: 600; font-size: .85rem; }
+  .order { max-width: 34rem; margin-top: 1.4rem; display: grid; gap: .5rem; }
+  .order h3 { margin: 0; font-size: 1rem; }
+  .order ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .order li { display: flex; align-items: center; gap: .4rem; padding: .3rem .5rem; border: 2px solid var(--brown); border-radius: .5rem; background: var(--cream); }
+  .order li.current { background: #fff; font-weight: 700; }
+  .order-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .order-draft { font-size: .7rem; text-transform: uppercase; opacity: .7; }
   .thumb-preview { width: 12rem; aspect-ratio: 1; object-fit: cover; border-radius: .5rem; border: 2px solid var(--brown); }
   .settings .upload input { border: none; background: none; padding: 0; }
   .settings input, .settings textarea, .settings select { font: inherit; padding: .45rem .55rem; border: 2px solid var(--brown); border-radius: .5rem; background: var(--cream); color: var(--ink); }

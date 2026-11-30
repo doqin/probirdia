@@ -14,6 +14,7 @@
   import { CUSTOM_FAMILY, fontStack } from '../lib/fonts';
   import { uiCss } from '../lib/ui-style';
   import { assetUrls, preloadAssets } from '../lib/preload';
+  import { markBeaten } from '../lib/progress';
   import RichText from './RichText.svelte';
   import Quiz from './Quiz.svelte';
 
@@ -186,6 +187,11 @@
     } catch {
       /* saving is best-effort */
     }
+  });
+
+  // reaching the ending with hearts left unlocks the games that require this one
+  $effect(() => {
+    if (loaded && !embedded && ended && !lost && !play.segment) markBeaten(untrack(() => game.slug));
   });
 
   const restart = () => (play = startState(game));

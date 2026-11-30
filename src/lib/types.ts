@@ -214,6 +214,8 @@ export interface Game {
   summary: Localized;
   description: Localized;
   thumbnail?: string;
+  /** Slug of a game the player has to beat before this one opens. */
+  requires?: string;
   start: string;
   /** Item names that count as relics for `relics>=N` conditions. */
   relics: string[];
