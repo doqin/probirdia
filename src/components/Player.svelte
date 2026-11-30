@@ -638,6 +638,9 @@
   /* Characters stand in front of the dialogue box, as in the deck, and never swallow its clicks. */
   .char { z-index: 3; pointer-events: none; }
   .char.placed { transform: none; }
+  /* A word's popup lives inside a panel that is its own stacking layer (box z-index 2 < character 3),
+     so lift whichever panel holds an open popup above the characters, cards and everything else. */
+  :is(.bubble, .choice-cards, .finale, .gave-up):has(:global(.pop)) { z-index: 10; }
   .char, .prop img { display: block; width: 100%; height: auto; }
   .prop img.stretch { height: 100%; object-fit: fill; }
   .prop-label {
