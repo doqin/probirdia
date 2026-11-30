@@ -2,7 +2,9 @@
   import { onMount } from 'svelte';
   import Player from './Player.svelte';
   import { supabaseConfigured } from '../lib/supabase';
-  import { fetchGameForPreview, fetchGlossary, fetchPublishedGame } from '../lib/remote';
+  import { fetchGameForPreview, fetchGameTitle, fetchGlossary, fetchPublishedGame } from '../lib/remote';
+  import { hasBeaten } from '../lib/progress';
+  import { withBase } from '../lib/url';
   import type { Game, GlossaryEntry } from '../lib/types';
 
   /**
@@ -17,6 +19,8 @@
   let error = $state('');
   let loading = $state(true);
   let isDraft = $state(false);
+  /** Set when the game is locked: the game to beat first. */
+  let needs = $state<{ slug: string; title: string } | null>(null);
 
   onMount(async () => {
     if (!supabaseConfigured) {
@@ -49,6 +53,9 @@
         const found = await fetchPublishedGame(slug);
         if (!found) {
           error = `There is no published game called "${slug}".`;
+        } else if (found.requires && !hasBeaten(found.requires)) {
+          needs = await fetchGameTitle(found.requires);
+          if (!needs) game = found; // the required game is gone: do not lock this one forever
         } else {
           game = found;
         }
@@ -68,6 +75,11 @@
   <p class="status">Loading the game…</p>
 {:else if error}
   <p class="status error">{error}</p>
+{:else if needs}
+  <p class="status">
+    This game opens after you beat “{needs.title}”.
+    <a href={withBase(`/play/?g=${needs.slug}`)}>Play “{needs.title}”</a> or <a href={withBase('/games/')}>go back to the games</a>.
+  </p>
 {:else if game}
   {#if isDraft}
     <p class="status draft">Draft preview — players cannot see this game until you publish it.</p>
