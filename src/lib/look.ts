@@ -1,4 +1,4 @@
-import type { OptionsBox, DialoguePosition, Presentation, Slot, TextKind } from './types';
+import type { NametagShift, OptionsBox, DialoguePosition, Presentation, Slot, TextKind } from './types';
 
 /**
  * What one screen looks like, in the shape the editor edits and the player
@@ -14,6 +14,8 @@ export interface SceneLook {
   size: Partial<Record<TextKind, number>>;
   /** Where the answer cards sit; absent values use the default place. */
   options: OptionsBox;
+  /** How far the dialogue name tag is moved from its usual place; absent values = not moved. */
+  nametag: NametagShift;
 }
 
 export const emptyPresentation = (): Presentation => ({
@@ -39,13 +41,14 @@ const blank = (p: Presentation | null | undefined): Presentation => ({
 
 /** Every rule that names this screen, later rules winning. */
 export function sceneLook(presentation: Presentation | null | undefined, key: string): SceneLook {
-  const out: SceneLook = { stage: '', left: null, right: null, music: '', size: {}, options: {} };
+  const out: SceneLook = { stage: '', left: null, right: null, music: '', size: {}, options: {}, nametag: {} };
   for (const rule of presentation?.scenes ?? []) {
     if (rule.ids !== '*' && !rule.ids.includes(key)) continue;
     if (rule.stage) out.stage = rule.stage;
     if (rule.music !== undefined) out.music = rule.music;
     if (rule.size) out.size = { ...out.size, ...rule.size };
     if (rule.options) out.options = { ...out.options, ...rule.options };
+    if (rule.nametag) out.nametag = { ...out.nametag, ...rule.nametag };
     const slots = rule.characters ?? {};
     if (slots.left !== undefined) out.left = slots.left;
     if (slots.right !== undefined) out.right = slots.right;
@@ -74,6 +77,9 @@ export function withSceneLook(
     options: Object.fromEntries(
       Object.entries(look.options ?? {}).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)),
     ) as OptionsBox,
+    nametag: Object.fromEntries(
+      Object.entries(look.nametag ?? {}).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)),
+    ) as NametagShift,
   });
   return next;
 }

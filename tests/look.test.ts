@@ -16,3 +16,22 @@ describe('answer card position', () => {
     expect(resolveScene(p, 'b').options).toEqual(DEFAULT_OPTIONS);
   });
 });
+
+describe('name tag position', () => {
+  it('is not moved by default', () => {
+    expect(resolveScene(emptyPresentation(), 'a').nametag).toEqual({ x: 0, y: 0 });
+  });
+
+  it('round-trips through a screen rule and moves only that screen', () => {
+    const look = { ...sceneLook(null, 'a'), nametag: { x: 12 } };
+    const p = withSceneLook(emptyPresentation(), 'a', look);
+    expect(sceneLook(p, 'a').nametag).toEqual({ x: 12 });
+    expect(resolveScene(p, 'a').nametag).toEqual({ x: 12, y: 0 });
+    expect(resolveScene(p, 'b').nametag).toEqual({ x: 0, y: 0 });
+  });
+
+  it('drops an emptied shift when saving', () => {
+    const p = withSceneLook(emptyPresentation(), 'a', { ...sceneLook(null, 'a'), nametag: { x: Number.NaN } });
+    expect(p.scenes[0].nametag).toEqual({});
+  });
+});

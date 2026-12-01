@@ -1,5 +1,5 @@
-import { DEFAULT_OPTIONS } from './types';
-import type { OptionsBox, CharacterDef, TextKind, DialoguePosition, Presentation, PropDef, Slot, StageDef } from './types';
+import { DEFAULT_NAMETAG, DEFAULT_OPTIONS } from './types';
+import type { NametagShift, OptionsBox, CharacterDef, TextKind, DialoguePosition, Presentation, PropDef, Slot, StageDef } from './types';
 
 export const SLOT_X: Record<Slot, number> = { left: 14, center: 50, right: 86 };
 
@@ -15,11 +15,13 @@ export interface ResolvedScene {
   size: Record<TextKind, number>;
   /** Where the answer cards sit (percent of the stage). */
   options: Required<OptionsBox>;
+  /** How far the name tag is moved (percent of the stage width). */
+  nametag: Required<NametagShift>;
 }
 
 /** Merges every matching rule, in file order, into what one scene should look like. */
 export function resolveScene(presentation: Presentation | undefined, sceneId: string): ResolvedScene {
-  const out: ResolvedScene = { dialogue: 'bottom', characters: [], props: [], headingInArt: false, size: { heading: 1, text: 1, note: 1 }, options: { ...DEFAULT_OPTIONS } };
+  const out: ResolvedScene = { dialogue: 'bottom', characters: [], props: [], headingInArt: false, size: { heading: 1, text: 1, note: 1 }, options: { ...DEFAULT_OPTIONS }, nametag: { ...DEFAULT_NAMETAG } };
   if (!presentation) return out;
 
   let stageId: string | undefined;
@@ -39,6 +41,10 @@ export function resolveScene(presentation: Presentation | undefined, sceneId: st
     for (const k of ['x', 'y', 'width'] as const) {
       const v = rule.options?.[k];
       if (typeof v === 'number' && Number.isFinite(v)) out.options[k] = v;
+    }
+    for (const k of ['x', 'y'] as const) {
+      const v = rule.nametag?.[k];
+      if (typeof v === 'number' && Number.isFinite(v)) out.nametag[k] = v;
     }
     for (const [kind, pct] of Object.entries(rule.size ?? {}) as [TextKind, number | undefined][]) {
       if (pct && pct > 0) out.size[kind] = pct / 100;
