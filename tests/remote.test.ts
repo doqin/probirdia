@@ -92,6 +92,14 @@ describe('rows to the player model', () => {
     expect(scene.choices).toEqual([{ proverb: 'better-safe-than-sorry', next: 'ending', correct: true }]);
   });
 
+  it('carries the editor\'s explanation of why a proverb does or does not fit', () => {
+    const scene = toScene(
+      sceneRow({ choices: [{ proverb_id: 'p1', next_key: 'ending', correct: false, why: 'Nobody is waiting.', why_vi: 'Không ai chờ.' }] }),
+      slugById(proverbRows),
+    );
+    expect(scene.choices[0].why).toEqual({ en: 'Nobody is waiting.', vi: 'Không ai chờ.' });
+  });
+
   it('keeps plain labels and drops choices with no destination', () => {
     const scene = toScene(
       sceneRow({

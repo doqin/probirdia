@@ -358,6 +358,16 @@
           <span>Right answer</span>
         </label>
         <button type="button" class="btn secondary small" onclick={() => removeChoice(index)}>Remove</button>
+        {#if choice.proverb_id}
+          <label class="wide">
+            <span>Why it does or doesn't fit this screen</span>
+            <textarea bind:value={choice.why} rows="2" placeholder="Shown on the card after the player picks this proverb"></textarea>
+          </label>
+          <label class="wide">
+            <span>Why, in Vietnamese (optional)</span>
+            <textarea bind:value={choice.why_vi} rows="2"></textarea>
+          </label>
+        {/if}
       </div>
     {/each}
     {#if draft.choices.length < 4}

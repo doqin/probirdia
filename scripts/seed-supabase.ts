@@ -96,6 +96,8 @@ function sceneRow(gameId: string, scene: Scene, position: number, proverbIds: Ma
       proverb_id: choice.proverb ? proverbIds.get(choice.proverb) : undefined,
       next_key: choice.next,
       correct: choice.correct,
+      why: choice.why?.en,
+      why_vi: choice.why?.vi,
     })),
     routes: scene.routes ?? [],
   };
