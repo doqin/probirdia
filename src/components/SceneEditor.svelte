@@ -3,7 +3,7 @@
   import { uploadArt } from '../lib/remote';
   import { slugify } from '../lib/slug';
   import type { SceneLook } from '../lib/look';
-  import { DEFAULT_OPTIONS, type OptionsBox, type TextKind } from '../lib/types';
+  import { DEFAULT_OPTIONS, type OptionsBox, type NametagShift, type TextKind } from '../lib/types';
   import { untrack } from 'svelte';
 
   let {
@@ -14,7 +14,7 @@
     stages = [],
     characters = [],
     musics = [],
-    look = { stage: '', left: null, right: null, music: '', size: {}, options: {} },
+    look = { stage: '', left: null, right: null, music: '', size: {}, options: {}, nametag: {} },
     gameSlug = 'game',
     saving = false,
     onSave,
@@ -60,6 +60,10 @@
     ['x', 'From the left', DEFAULT_OPTIONS.x],
     ['y', 'From the top', DEFAULT_OPTIONS.y],
     ['width', 'Width', DEFAULT_OPTIONS.width],
+  ];
+  const NAMETAG_FIELDS: [keyof NametagShift, string][] = [
+    ['x', 'Move right'],
+    ['y', 'Move down'],
   ];
   const SIZES: [TextKind, string][] = [
     ['heading', 'Headings and name tags'],
@@ -249,6 +253,34 @@
         </label>
       {/each}
       <button type="button" class="btn secondary small" onclick={() => (draftLook.options = {})}>Reset</button>
+    </div>
+  </details>
+
+  <details class="sect">
+    <summary>Name tag position</summary>
+    <p class="hint">Moves the name tag above the dialogue (the screen's heading) from its usual place, in % of the stage width. Negative = left / up. Empty = the usual place. Phones keep it above the text.</p>
+    <div class="row">
+      {#each NAMETAG_FIELDS as [field, label] (field)}
+        <label>
+          <span>{label} (%)</span>
+          <input
+            type="number"
+            min="-50"
+            max="100"
+            step="1"
+            placeholder="0"
+            value={draftLook.nametag[field] ?? ''}
+            oninput={(e) => {
+              const raw = e.currentTarget.value;
+              const next = { ...draftLook.nametag };
+              if (raw === '' || !Number.isFinite(Number(raw))) delete next[field];
+              else next[field] = Number(raw);
+              draftLook.nametag = next;
+            }}
+          />
+        </label>
+      {/each}
+      <button type="button" class="btn secondary small" onclick={() => (draftLook.nametag = {})}>Reset</button>
     </div>
   </details>
 

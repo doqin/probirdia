@@ -138,6 +138,13 @@ export interface OptionsBox {
 /** Where the cards go when a screen does not say. */
 export const DEFAULT_OPTIONS = { x: 3.9, y: 40, width: 36.6 } as const;
 
+/** How far the dialogue name tag is moved from its usual place, in percent of the stage width (right and down are positive). */
+export interface NametagShift {
+  x?: number;
+  y?: number;
+}
+export const DEFAULT_NAMETAG = { x: 0, y: 0 } as const;
+
 export interface SceneRule {
   /** Scene ids this rule applies to, or "*" for all. Later rules override earlier ones. */
   ids: string[] | '*';
@@ -155,6 +162,8 @@ export interface SceneRule {
   size?: Partial<Record<TextKind, number>>;
   /** Where the answer cards sit, in percent of the stage; absent values keep the default. */
   options?: OptionsBox;
+  /** Moves the dialogue name tag away from its usual place; absent = unchanged. Ignored on phones, where the tag sits above the text. */
+  nametag?: NametagShift;
   /** Background music for these scenes (a key of `music`); stays playing across scenes with the same track. */
   music?: string;
 }

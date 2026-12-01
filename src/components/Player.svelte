@@ -349,6 +349,8 @@
   style:--opt-x="{view.options.x}%"
   style:--opt-y="{view.options.y}%"
   style:--opt-w="{view.options.width}%"
+  style:--tag-x="{view.nametag.x}cqw"
+  style:--tag-y="{view.nametag.y}cqw"
 >
   {#if styleRules}{@html `<style>${styleRules}</style>`}{/if}
   <div class="frame">
@@ -769,8 +771,8 @@
   .bubble.ask .text { margin: 0; }
   .plate {
     position: absolute;
-    top: -3.1cqw;
-    left: var(--inset, 4.6cqw);
+    top: calc(-3.1cqw + var(--tag-y, 0cqw));
+    left: calc(var(--inset, 4.6cqw) + var(--tag-x, 0cqw));
     min-width: 12.5cqw;
     padding: .25cqw 1.4cqw;
     text-align: center;
@@ -785,7 +787,7 @@
     border-radius: .8cqw;
     white-space: nowrap;
   }
-  .bubble.right .plate { left: 2.6cqw; right: auto; }
+  .bubble.right .plate { left: calc(2.6cqw + var(--tag-x, 0cqw)); right: auto; }
   .bubble.revealed .plate { display: none; }
 
   /* ---- reveal card: the verdict leads, the explanation follows ---- */
