@@ -32,6 +32,9 @@ export interface StoredChoice {
   proverb_id?: string;
   next_key?: string;
   correct?: boolean;
+  /** Why this choice does or does not fit the screen; shown on the reveal card. */
+  why?: string;
+  why_vi?: string;
 }
 
 export interface SceneRow {
@@ -121,10 +124,11 @@ export function toScene(row: SceneRow, slugById: Map<string, string>): Scene {
     .filter((c) => c.next_key?.trim())
     .map((c) => {
       const next = c.next_key!.trim();
+      const why = localized(c.why, c.why_vi);
       if (c.proverb_id) {
-        return { proverb: slugById.get(c.proverb_id) ?? '', next, correct: c.correct };
+        return { proverb: slugById.get(c.proverb_id) ?? '', next, correct: c.correct, why };
       }
-      return { label: localized(c.label, c.label_vi), next, correct: c.correct };
+      return { label: localized(c.label, c.label_vi), next, correct: c.correct, why };
     });
 
   return {
