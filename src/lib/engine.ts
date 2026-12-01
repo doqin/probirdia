@@ -20,6 +20,9 @@ export interface Reveal {
   intended?: string;
 }
 
+/** One line of the History panel: a screen the player passed through, or a proverb they picked. */
+export type TrailEntry = { scene: string } | { pick: string; correct: boolean };
+
 /** Everything needed to resume a game. Plain JSON so it can live in localStorage. */
 export interface PlayState {
   sceneId: string;
@@ -37,6 +40,8 @@ export interface PlayState {
   lost?: boolean;
   /** The proverb-preview list was shown (and passed) for this run. */
   previewed?: boolean;
+  /** Screens seen and proverbs picked so far, in order, for the History panel. */
+  trail?: TrailEntry[];
   /** A lesson segment drawn instead of the story: the quiz before it, or the review after it. */
   segment?: 'preview' | 'review';
 }
@@ -75,6 +80,8 @@ function enter(state: PlayState, game: Game, id: string, hops = 0): PlayState {
     ...state,
     sceneId: id,
     reveal: null,
+    // route scenes show nothing, so they never reach the history
+    trail: scene.routes ? state.trail : [...(state.trail ?? []), { scene: id }],
     items: union(state.items, scene.gives),
     status: union(
       state.status.filter((s) => !clears.includes(norm(s))),
@@ -109,6 +116,7 @@ export function choose(state: PlayState, game: Game, index: number): PlayState {
       chosen: [...state.chosen, choice.proverb],
       picks: [...(state.picks ?? []), { slug: choice.proverb, correct, intended }],
       reveal: { proverb: choice.proverb, next: choice.next, correct, why: choice.why, intended },
+      trail: [...(state.trail ?? []), { pick: choice.proverb, correct }],
       lives: correct ? livesOf(state) : livesOf(state) - 1,
     };
   }
@@ -127,6 +135,16 @@ export function recapOf(state: PlayState): { well: string[]; revisit: Pick[] } {
     return true;
   });
   return { well, revisit };
+}
+
+/**
+ * "Try again" after a game over: straight back to the first stage, skipping the title card and the
+ * proverb preview the player has already been through.
+ */
+export function retryState(game: Game): PlayState {
+  const fresh = startState(game);
+  if (currentScene(game, fresh).phase !== 'title') return fresh;
+  return advance({ ...fresh, previewed: true }, game);
 }
 
 /** Moves on from a plain scene or from a proverb reveal. */
@@ -179,6 +197,7 @@ export function isValidState(game: Game, value: unknown): value is PlayState {
     // saves written before the reveal learned about verdicts have no picks yet
     (s.picks === undefined || Array.isArray(s.picks)) &&
     (s.lives == null || typeof s.lives === 'number') &&
+    (s.trail == null || Array.isArray(s.trail)) &&
     (s.segment == null || s.segment === 'preview' || s.segment === 'review') &&
     (s.reveal === null || (typeof s.reveal === 'object' && s.reveal.next in game.scenes))
   );

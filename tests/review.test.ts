@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Game, GlossaryEntry, Scene } from '../src/lib/types';
 import { blankOf, chunk, hintOf, isRightBlank, shuffled, taughtProverbs } from '../src/lib/review';
-import { MAX_LIVES, advance, begin, choose, closeReview, finishPreview, isEnd, livesOf, openReview, recapOf, startState } from '../src/lib/engine';
+import { MAX_LIVES, advance, begin, choose, closeReview, finishPreview, isEnd, livesOf, openReview, recapOf, retryState, startState } from '../src/lib/engine';
 
 const entry = (term: string, extra: Partial<GlossaryEntry> = {}): GlossaryEntry => ({
   slug: term.toLowerCase().replace(/\W+/g, '-'),
@@ -149,5 +149,32 @@ describe('review helpers', () => {
     const a = shuffled([1, 2, 3, 4, 5], 'x');
     expect(shuffled([1, 2, 3, 4, 5], 'x')).toEqual(a);
     expect([...a].sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+});
+
+describe('history and retry', () => {
+  it('records the screens passed and the proverbs picked, in order', () => {
+    const g = game();
+    let s = startState(g);
+    s = choose(s, g, 1);
+    s = advance(s, g);
+    expect(s.trail).toEqual([{ scene: 'a' }, { pick: hurry.slug, correct: false }, { scene: 'b' }]);
+  });
+
+  it('retry after a game over skips the title card and the preview quiz', () => {
+    const g = game();
+    g.scenes.t = scene('t', { phase: 'title', next: 'a' });
+    g.start = 't';
+    const s = retryState(g);
+    expect(s.sceneId).toBe('a');
+    expect(s.segment).toBeUndefined();
+    expect(s.previewed).toBe(true);
+    expect(s.lives).toBe(MAX_LIVES);
+    expect(s.picks).toEqual([]);
+  });
+
+  it('retry on a game without a title card is a plain restart', () => {
+    const g = game();
+    expect(retryState(g).sceneId).toBe('a');
   });
 });

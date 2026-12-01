@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onDestroy, onMount, setContext, untrack } from 'svelte';
-  import { pick, type SfxName, type Game, type GlossaryEntry, type Lang } from '../lib/types';
+  import { pick, type SfxName, type Game, type GlossaryEntry, type Lang, type Localized } from '../lib/types';
   import {
     MAX_LIVES, advance, begin, choose, closeReview, currentScene, finishPreview, isEnd, isValidState,
-    livesOf, openReview, recapOf, startState, type PlayState,
+    livesOf, openReview, recapOf, retryState, startState, type PlayState,
   } from '../lib/engine';
   import { taughtProverbs } from '../lib/review';
   import { typewriter } from '../lib/typewriter';
@@ -122,7 +122,44 @@
   );
   /** The proverbs this story teaches: the preview quiz before it and the review after it use them. */
   const taught = $derived(taughtProverbs(game, glossary));
+  /**
+   * The verdict card, top to bottom: when the pick fits, the proverb that fits and then the ones that
+   * do not; when it does not, the wrong pick first and then the one that was called for.
+   */
+  const verdictCards = $derived.by(() => {
+    const r = play.reveal;
+    if (!r) return [];
+    const one = (slug: string | undefined, good: boolean, why: Localized | undefined, tag = false) =>
+      slug && glossary[slug] ? [{ entry: glossary[slug], good, why, tag }] : [];
+    const whyOf = (slug: string) => scene.choices.find((c) => c.proverb === slug)?.why;
+    if (r.correct) {
+      const others = scene.choices.filter((c) => c.proverb && c.proverb !== r.proverb);
+      return [...one(r.proverb, true, r.why, true), ...others.flatMap((c) => one(c.proverb, false, c.why))];
+    }
+    return [...one(r.proverb, false, r.why, true), ...one(r.intended, true, r.intended ? whyOf(r.intended) : undefined)];
+  });
   const lives = $derived(livesOf(play));
+
+  // ---- History: the lines already read, and the proverbs picked ----
+  let historyOpen = $state(false);
+  let historyList = $state<HTMLElement | null>(null);
+  type HistoryItem = { kind: 'line'; heading: string; text: string } | { kind: 'pick'; term: string; correct: boolean };
+  const history = $derived(
+    (play.trail ?? []).flatMap((entry): HistoryItem[] => {
+      if ('pick' in entry) {
+        const e = glossary[entry.pick];
+        return e ? [{ kind: 'pick', term: e.term, correct: entry.correct }] : [];
+      }
+      const sc = game.scenes[entry.scene];
+      if (!sc || sc.phase === 'title' || sc.phase === 'gameover') return [];
+      const text = pick(sc.text, lang);
+      const heading = pick(sc.heading, lang);
+      return text || heading ? [{ kind: 'line', heading, text }] : [];
+    }),
+  );
+  $effect(() => {
+    if (historyOpen && historyList) historyList.scrollTop = historyList.scrollHeight;
+  });
   const lost = $derived(!!play.lost);
   // typewriter: while a line is being printed, Continue first shows the rest of it
   let typing = $state(false);
@@ -195,6 +232,8 @@
   });
 
   const restart = () => (play = startState(game));
+  /** After a game over: straight back to the first stage, no title card or preview quiz. */
+  const retry = () => (play = retryState(game));
 
   // Preview mode: follow the editor's selection, and snap back if a click tries to move on.
   $effect(() => {
@@ -333,7 +372,10 @@
   });
 </script>
 
-<svelte:window onpointerdown={() => !embedded && (started = true)} />
+<svelte:window
+  onpointerdown={() => !embedded && (started = true)}
+  onkeydown={(ev) => { if (ev.key === 'Escape') historyOpen = false; }}
+/>
 
 <section
   class="scene"
@@ -429,6 +471,9 @@
             {muted ? t('music_off', lang) : t('music_on', lang)}
           </button>
         {/if}
+        {#if !isTitle && !embedded && !play.segment}
+          <button class="chip-btn" onclick={() => (historyOpen = true)}>{t('history', lang)}</button>
+        {/if}
         {#if !ended && !isTitle && !embedded}
           <button class="chip-btn" onclick={restart}>{t('start_over', lang)}</button>
         {/if}
@@ -488,27 +533,23 @@
         {#if scene.heading && !view.headingInArt && !revealed}<span class="plate">{pick(scene.heading, lang)}</span>{/if}
 
         {#if revealed}
-          <div class="reveal-head">
-            <h3 class="reveal-term">{revealed.term}</h3>
-            {#if play.reveal}
-              <span class="chip status" class:good={play.reveal.correct}>{play.reveal.correct ? t('fits', lang) : t('not_quite', lang)}</span>
-            {/if}
-          </div>
-
-          {#if play.reveal?.why}
-            <p class="why" class:vi={lang === 'vi'}><RichText text={pick(play.reveal.why, lang)} {glossary} {lang} /></p>
-          {/if}
-          {#if play.reveal?.intended && glossary[play.reveal.intended]}
-            <p class="why"><strong>{t('called_for', lang)}:</strong> {glossary[play.reveal.intended].term}</p>
-          {/if}
-
-          <p class="text meaning" class:vi={lang === 'vi'}>{pick(revealed.meaning, lang)}</p>
-          {#if lang === 'en' && revealed.meaning.vi}
-            <p class="aside vi"><span class="aside-tag">VI</span> {revealed.meaning.vi}</p>
-          {/if}
-          {#if revealed.example}
-            <p class="aside example vi"><span class="aside-tag">{t('example', lang)}</span> {pick(revealed.example, lang)}</p>
-          {/if}
+          {#each verdictCards as card, i (i)}
+            <div class="verdict" class:right={card.good} class:wrong={!card.good}>
+              <div class="reveal-head">
+                <h3 class="reveal-term">{card.entry.term}</h3>
+                {#if card.tag}
+                  <span class="chip status" class:good={card.good}>{card.good ? t('fits', lang) : t('not_quite', lang)}</span>
+                {/if}
+              </div>
+              <p class="text meaning" class:vi={lang === 'vi'}>{pick(card.entry.meaning, lang)}</p>
+              {#if lang === 'en' && card.entry.meaning.vi}
+                <p class="aside vi"><span class="aside-tag">VI</span> {card.entry.meaning.vi}</p>
+              {/if}
+              {#if card.why}
+                <p class="why vi"><RichText text={pick(card.why, 'vi')} {glossary} lang="vi" /></p>
+              {/if}
+            </div>
+          {/each}
 
           <button class="btn" onclick={() => (play = advance(play, game))}>{t('continue', lang)}</button>
         {:else}
@@ -590,13 +631,40 @@
           {/if}
         {/if}
         <div class="finale-actions">
-          <button class="btn play" onclick={restart}>{lost ? t('try_again', lang) : t('restart', lang)}</button>
+          <button class="btn play" onclick={lost ? retry : restart}>{lost ? t('try_again', lang) : t('restart', lang)}</button>
           {#if taught.length}
             <button class="btn secondary" onclick={() => (play = openReview(play))}>{t('review_proverbs', lang)}</button>
           {/if}
           <a class="btn secondary" href={withBase('/')}>{t('nav.home', lang)}</a>
         </div>
       </section>
+    {/if}
+
+    {#if historyOpen}
+      <div class="history-veil" role="presentation" onclick={() => (historyOpen = false)}></div>
+      <div class="history" role="dialog" aria-label={t('history', lang)}>
+        <header>
+          <h2>{t('history', lang)}</h2>
+          <button class="chip-btn" onclick={() => (historyOpen = false)}>{t('close', lang)}</button>
+        </header>
+        <ol bind:this={historyList}>
+          {#each history as h}
+            {#if h.kind === 'line'}
+              <li>
+                {#if h.heading}<span class="who">{h.heading}</span>{/if}
+                {#if h.text}<p>{h.text}</p>{/if}
+              </li>
+            {:else}
+              <li class="picked" class:ok={h.correct}>
+                <span class="who">{t('you_picked', lang)}</span>
+                <p>{h.term} — {h.correct ? t('fits', lang) : t('not_quite', lang)}</p>
+              </li>
+            {/if}
+          {:else}
+            <li class="none">{t('nothing_yet', lang)}</li>
+          {/each}
+        </ol>
+      </div>
     {/if}
 
     {#if play.items.length || play.status.length}
@@ -801,6 +869,40 @@
     letter-spacing: .02em;
   }
   .why { font-size: 1em; line-height: 1.25; margin: .3em 0; }
+  /* the verdict card stacks two proverbs: the one that fits in green, the one that does not in red */
+  .verdict + .verdict { margin-top: .7em; padding-top: .5em; border-top: 2px dashed rgb(59 57 83 / .25); }
+  .verdict.right .reveal-term { color: var(--good); }
+  .verdict.wrong .reveal-term { color: var(--bad); }
+  .verdict .text { margin: .15em 0; }
+
+  /* ---- History: everything read so far, over the stage ---- */
+  .history-veil { position: absolute; z-index: 19; inset: 0; background: rgb(27 26 38 / .45); }
+  .history {
+    position: absolute;
+    z-index: 20;
+    inset: 6% 12%;
+    display: flex;
+    flex-direction: column;
+    padding: 1.4cqw 2.2cqw;
+    background: var(--paper);
+    border: var(--pixel) solid var(--outline);
+    border-radius: 1.8cqw;
+    box-shadow: var(--lift-3);
+    font-size: 1.7cqw;
+    line-height: 1.25;
+  }
+  .history header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .6em; }
+  .history h2 { margin: 0; font-size: 1.5em; text-transform: uppercase; }
+  .history ol { list-style: none; margin: 0; padding: 0 .5em 0 0; overflow-y: auto; min-height: 0; flex: 1; display: grid; gap: .6em; align-content: start; }
+  .history li { padding-bottom: .5em; border-bottom: 2px dashed rgb(59 57 83 / .2); }
+  .history li p { margin: .1em 0 0; }
+  .history .who { font-family: var(--display); font-size: .8em; font-weight: 600; letter-spacing: var(--label-track); text-transform: uppercase; opacity: .7; }
+  .history li.picked p { color: var(--bad); font-weight: 700; }
+  .history li.picked.ok p { color: var(--good); }
+  @media (max-width: 40rem) {
+    .history-veil { position: fixed; }
+    .history { position: fixed; inset: 1rem; font-size: 1rem; border-radius: 1rem; }
+  }
   .aside { font-size: .92em; line-height: 1.25; margin: .2em 0; opacity: .85; }
   .aside.example { font-style: italic; }
   /* Vietnamese translation and explanation read in blue, apart from the English. */

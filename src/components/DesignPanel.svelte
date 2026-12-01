@@ -360,7 +360,8 @@
   .thumb.wide { width: 100%; max-width: 26rem; }
   .add { display: flex; gap: .5rem; flex-wrap: wrap; }
   .add input { flex: 1 1 14rem; }
-  .actions { display: flex; gap: .6rem; }
+  /* stays at the bottom of the window however far the form scrolls */
+  .actions { display: flex; gap: .6rem; position: sticky; bottom: 0; z-index: 5; padding: .6rem 0; background: linear-gradient(transparent, #fff 30%); }
   .small { font-size: .85rem; padding: .3rem .8rem; }
   .bad { color: var(--danger); font-weight: 600; margin: 0; }
 </style>
