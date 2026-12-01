@@ -105,6 +105,7 @@
         {#if mode === 'preview'}
           <div class="term">
             <strong>{e.term}</strong>
+            {#if lang === 'en' && e.meaning.vi}<span class="vi-line">{e.meaning.vi}</span>{/if}
           </div>
           <div class="answer">
             <button
@@ -227,6 +228,8 @@
   .term strong { font-size: calc(2.1cqw * var(--ui-quiz-proverb, 1)); }
   .sentence { display: flex; gap: .6em; font-size: calc(2.1cqw * var(--ui-quiz-sentence, 1)); }
   .num { flex: none; }
+  .term { display: grid; gap: .3cqw; }
+  .vi-line { font-size: 1.5cqw; font-weight: 500; line-height: 1.2; color: var(--vi-blue); }
 
   .gap {
     font-family: var(--display);
@@ -358,6 +361,7 @@
     .row { grid-template-columns: 1fr; gap: .4rem; padding: .6rem .5rem; }
     .term strong { font-size: calc(1.1rem * var(--ui-quiz-proverb, 1)); }
     .sentence { font-size: calc(1.1rem * var(--ui-quiz-sentence, 1)); }
+    .vi-line { font-size: .95rem; }
     .pick { font-size: calc(1rem * var(--ui-quiz-answer, 1)); padding: .5rem 1rem; border-width: 2px; border-radius: 1.2rem; }
     .caret { font-size: .8rem; }
     .options { position: static; margin-top: .4rem; border-width: 2px; border-radius: 1rem; padding: .25rem; }
