@@ -1,9 +1,309 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import owl from '../assets/about/owl.webp';
+import label from '../assets/about/label.webp';
+import sparkles from '../assets/about/sparkles.webp';
+import plane from '../assets/about/plane.webp';
+import camera from '../assets/about/camera.webp';
+import burst from '../assets/about/burst.webp';
+import ribbon from '../assets/about/ribbon.webp';
+import tag from '../assets/about/tag.webp';
+import envelope from '../assets/about/envelope.webp';
+import flowers from '../assets/about/flowers.webp';
+import seal from '../assets/about/seal.webp';
+import paper from '../assets/about/paper.webp';
+import arrowDark from '../assets/about/arrow-dark.webp';
+import arrowTan from '../assets/about/arrow-tan.webp';
+import momentA from '../assets/about/moment-a.webp';
+import momentB from '../assets/about/moment-b.webp';
+import starBrown from '../assets/about/star-brown.webp';
+import starTan from '../assets/about/star-tan.webp';
+import group from '../assets/about/group.webp';
+import me from '../assets/about/me.webp';
+import teamA from '../assets/about/team-a.webp';
+import teamB from '../assets/about/team-b.webp';
+import teamC from '../assets/about/team-c.webp';
+import teamD from '../assets/about/team-d.webp';
+import teamE from '../assets/about/team-e.webp';
+
+// Names are not in the Canva deck (it shows a "NAME" placeholder): add `name` to show one under the role.
+const team: { photo: ImageMetadata; role: string; name?: string }[] = [
+  { photo: teamA, role: 'Content creator' },
+  { photo: teamB, role: 'Project leader' },
+  { photo: teamC, role: 'Content creator' },
+  { photo: teamD, role: 'Game developer' },
+  { photo: teamE, role: 'Visual designer' },
+];
+// Full-size version for the pop-up (the grid only needs the 240px thumbnail).
+const bigs = await Promise.all(team.map((m) => getImage({ src: m.photo, width: 480 })));
+const email = 'probirdia@gmail.com';
+const address = '131 Lương Như Hộc';
 ---
 
 <Base title="About">
-  <h1 class="page-title">About</h1>
-  <p>Probirdia helps English learners pick up proverbs by playing short choose-your-own-adventure stories.</p>
-  <p>This page is a placeholder. Add the team and project details here.</p>
+  <section class="intro">
+    <div class="title-tag">
+      <Image src={sparkles} alt="" width={56} class="sparkles" />
+      <h1><Image src={label} alt="" width={300} class="paper" /><span>About us</span></h1>
+      <Image src={plane} alt="" width={90} class="plane" />
+    </div>
+    <div class="quote">
+      <Image src={owl} alt="Probirdia's mascot, a bird in a brown hat and coat holding a cane" width={200} class="owl" />
+      <p>“Probirdia is a website to help you learn proverbs through meaningful contexts and interesting gameplay”</p>
+    </div>
+  </section>
+
+  <section class="mamas">
+    <div class="film-band">
+      <div class="title-tag small">
+        <Image src={camera} alt="" width={90} class="camera" />
+        <h2><Image src={label} alt="" width={300} class="paper" /><span>Meet the mama birds</span></h2>
+        <Image src={burst} alt="" width={50} class="burst" />
+      </div>
+    </div>
+    <ul class="team">
+      {team.map((m, i) => (
+        <li>
+          <button type="button" class="portrait" data-full={bigs[i].src} data-label={m.name ?? m.role} aria-label={`Enlarge photo: ${m.name ?? m.role}`}>
+            <Image src={m.photo} alt="" width={240} class="face" />
+          </button>
+          {m.name && <strong>{m.name}</strong>}
+          <span>{m.role}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="moments">
+      <Image src={arrowDark} alt="" width={200} class="arrow dark" />
+      <div class="pair">
+        <figure class="snap a"><Image src={momentA} alt="Teammates at a table making peace signs" width={300} /></figure>
+        <figure class="snap b"><Image src={momentB} alt="The team working together in a cafe" width={300} /></figure>
+        <Image src={starBrown} alt="" width={90} class="star one" />
+      </div>
+      <Image src={arrowTan} alt="" width={240} class="arrow tan" />
+      <figure class="snap big">
+        <Image src={group} alt="The five team members posing outdoors with peace signs" width={520} />
+        <Image src={starTan} alt="" width={80} class="star two" />
+      </figure>
+    </div>
+    <p class="slogan">Learn through play, grow everyday</p>
+    <a class="cta" href={`mailto:${email}`}>Question and feedback</a>
+  </section>
+
+  <section class="thanks">
+    <div class="ribbon">
+      <Image src={ribbon} alt="" width={340} class="ribbon-bg" />
+      <h2>A note of thanks</h2>
+      <Image src={tag} alt="" width={44} class="tag" />
+    </div>
+
+    <div class="mail" id="mail">
+      <button class="envelope" type="button" aria-expanded="false" aria-controls="mail-photo mail-note" aria-label="Open the envelope">
+        <figure id="mail-photo" class="letter">
+          <Image src={me} alt="A selfie of a smiling person with round glasses, a checked jacket and a peace sign" width={480} />
+        </figure>
+        <span class="env-wrap">
+          <Image src={envelope} alt="" width={520} class="env-img" loading="eager" />
+          <Image src={flowers} alt="" width={110} class="flowers" />
+          <Image src={seal} alt="" width={64} class="seal" />
+        </span>
+      </button>
+      <p class="hint" aria-hidden="true">Click the envelope</p>
+      <aside class="note" id="mail-note" aria-label="A note from the developer">
+        <p class="from">A note from the developer</p>
+        <p>Hi, I'm <strong>Nguyen Tuan Khang</strong>, the one who built this site: the pages, the games and the editor behind them.</p>
+        <p>Thank you for stopping by. If something looks off or you have an idea, I'd love to hear it.</p>
+        <p class="sign">— Khang · <a href="https://github.com/doqin" target="_blank" rel="noopener">github.com/doqin</a></p>
+      </aside>
+    </div>
+    <p class="thank-you">Thank you for being part of our journey</p>
+
+    <div class="contact">
+      <h3>Contact details</h3>
+      <p><span aria-hidden="true">✉</span> <a href={`mailto:${email}`}>{email}</a></p>
+      <p><span aria-hidden="true">⌖</span> {address}</p>
+    </div>
+  </section>
+
+  <dialog id="portrait-view" aria-label="Team photo">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <img alt="" />
+    <p></p>
+  </dialog>
 </Base>
+
+<script>
+  // Works with the ClientRouter: the page is swapped in without a full reload.
+  document.addEventListener('astro:page-load', () => {
+    // Team portraits open in a larger pop-up.
+    const dlg = document.querySelector<HTMLDialogElement>('#portrait-view');
+    if (dlg) {
+      const big = dlg.querySelector('img')!;
+      const cap = dlg.querySelector('p')!;
+      // Decode the chosen photo before opening, so the dialog never flashes the previous person's portrait.
+      const ready = new Map<string, Promise<void>>();
+      const load = (url: string) => {
+        if (!ready.has(url)) {
+          const pre = new Image();
+          pre.src = url;
+          // Never block the click for long: a slow or failed decode still opens the dialog.
+          ready.set(url, Promise.race([pre.decode().catch(() => {}), new Promise<void>((r) => setTimeout(r, 1500))]));
+        }
+        return ready.get(url)!;
+      };
+      document.querySelectorAll<HTMLButtonElement>('.portrait').forEach((b) => {
+        const url = b.dataset.full ?? '';
+        b.addEventListener('pointerenter', () => load(url));
+        b.addEventListener('focus', () => load(url));
+        b.addEventListener('click', async () => {
+          await load(url);
+          big.src = url;
+          cap.textContent = b.dataset.label ?? '';
+          dlg.showModal();
+        });
+      });
+      // A click on the backdrop (the dialog element itself, outside its content) closes it.
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    }
+    const btn = document.querySelector<HTMLButtonElement>('#mail .envelope');
+    const mail = document.getElementById('mail');
+    if (!btn || !mail) return;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close the envelope' : 'Open the envelope');
+      mail.classList.toggle('open', open);
+    });
+  });
+</script>
+
+<style>
+  /* The film strip and ribbon bleed to the viewport edge (100vw includes the scrollbar): clip, don't scroll. `clip` keeps the sticky header working. */
+  :global(body:has(.thanks)) { overflow-x: clip; }
+  section { margin-bottom: 2rem; text-align: center; }
+
+  /* Torn-paper label with the heading text centred on it. */
+  .title-tag { position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .5rem auto 1.5rem; }
+  h1, h2 { position: relative; display: inline-grid; place-items: center; margin: 0; font-size: clamp(1.5rem, 4vw, 2.2rem); }
+  h1 > span, h2 > span { grid-area: 1 / 1; position: relative; padding: 1.2rem 2.2rem; letter-spacing: .04em; color: var(--ink); }
+  h1 > :global(.paper), h2 > :global(.paper) { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: fill; }
+  .sparkles { position: absolute; left: -2.5rem; top: -.6rem; width: 2.6rem; height: auto; }
+  .plane { width: 4.5rem; height: auto; margin-left: -.5rem; }
+
+  .quote { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 3rem; margin-top: 2rem; }
+  .owl { width: clamp(9rem, 20vw, 12.5rem); height: auto; image-rendering: pixelated; }
+  .quote p { flex: 1 1 18rem; max-width: 34rem; margin: 0; font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.35; }
+
+  /* Film strip: a thin band across the full width, with the label riding on it and overlapping upward. */
+  .film-band { position: relative; height: 8rem; margin: 3rem calc(50% - 50vw) 2rem; }
+  .film-band::before { content: ''; position: absolute; inset: auto 0 0 0; height: 4rem; background: url('../assets/about/film.webp') center / auto 100% repeat-x; }
+  .film-band .title-tag { position: absolute; left: 50%; bottom: 1.2rem; width: min(25rem, 80%); height: 5.5rem; margin: 0; transform: translateX(-50%); }
+  .film-band h2 { display: block; position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: visible; font-size: clamp(1rem, 3.2vw, 1.4rem); }
+  .film-band h2 > :global(.paper) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+  .film-band h2 > span { position: relative; padding: 0 1.2rem 0 3.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+  .camera { z-index: 2; position: absolute; left: -15%; top: -30%; width: 27%; height: auto; transform: rotate(-8deg); }
+  .burst { z-index: 2; position: absolute; right: -4%; top: -30%; width: 14%; height: auto; }
+
+  .team { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 2rem; }
+  .team li { display: grid; justify-items: center; gap: .15rem; width: 10.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.15; }
+  .team strong { font-size: 1.1rem; }
+  .portrait { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 50%; transition: transform .2s; }
+  .portrait:hover { transform: scale(1.05) rotate(-2deg); }
+  .portrait:focus-visible { outline: .2rem solid var(--brown); outline-offset: .3rem; }
+  #portrait-view { position: fixed; margin: auto; padding: .8rem .8rem 1rem; border: 0; border-radius: .4rem; background: #fffdf7; box-shadow: 0 1rem 3rem rgb(0 0 0 / .4); max-width: min(92vw, 30rem); max-height: 92vh; text-align: center; overflow: visible; }
+  #portrait-view::backdrop { background: rgb(40 28 14 / .65); }
+  #portrait-view img { display: block; width: 100%; max-height: 75vh; object-fit: contain; }
+  #portrait-view p { margin: .6rem 0 0; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--umber); }
+  #portrait-view form { position: absolute; top: -1rem; right: -1rem; margin: 0; }
+  #portrait-view .close { width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%; background: var(--brown); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .face { width: 9.5rem; height: 9.5rem; margin-bottom: .6rem; border-radius: 50%; object-fit: cover; object-position: 50% 25%; box-shadow: 0 0 0 .3rem var(--cream); }
+
+  /* Photo row: one 872x361 canvas measured off the Canva page, everything placed in % so it scales as a unit. */
+  .moments { position: relative; width: 100%; max-width: 62rem; aspect-ratio: 872 / 361; margin: 3rem auto 0; }
+  .moments > :global(.arrow), .pair, .moments > .snap { position: absolute; }
+  .arrow { height: auto; }
+  .arrow.dark { left: -1%; top: 64%; width: 22%; }
+  /* Same stroke as the dark arrow (its line is thinner in the asset, so it is drawn ~2.5x wider); the tail tucks behind the snapshots. */
+  .arrow.tan { left: 26%; top: 54%; width: 36%; z-index: 0; }
+  .pair { left: 12.4%; top: 23.5%; width: 31%; height: 61%; z-index: 1; }
+
+  /* Each snapshot is torn paper (the frame) with the photo inset by the percentages measured in the design. */
+  .snap { margin: 0; background: url('../assets/about/paper.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 .25rem .35rem rgb(90 70 48 / .28)); }
+  .snap :global(img:not(.star)) { position: absolute; object-fit: cover; }
+  .pair .snap { position: absolute; }
+  .snap.a { left: 0; top: 0; width: 57%; height: 68%; transform: rotate(-2deg); }
+  .snap.a :global(img) { left: 10%; right: 8%; top: 10%; bottom: 20%; width: 82%; height: 70%; }
+  .snap.b { left: 36%; top: 23%; width: 64%; height: 77%; transform: rotate(2deg); }
+  .snap.b :global(img) { left: 12%; right: 7%; top: 9%; bottom: 12%; width: 81%; height: 79%; }
+  .snap.big { left: 61.3%; top: 26.3%; width: 34.4%; aspect-ratio: 300 / 260; transform: rotate(1.5deg); }
+  .snap.big > :global(img:not(.star)) { left: 10%; top: 12%; width: 83%; height: 76.5%; }
+  .star { position: absolute; height: auto; }
+  .star.one { left: 88%; top: 57%; width: 26%; }
+  .star.two { left: 88%; top: 60%; width: 21%; }
+
+  .slogan { margin: 2.25rem 0 1rem; font-size: 1.3rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .cta { display: inline-block; padding: .55rem 2.25rem; border-radius: 999px; background: var(--cream); color: var(--ink); font-weight: 700; font-size: 1.2rem; text-transform: uppercase; text-decoration: none; letter-spacing: .03em; transition: background-color .15s; }
+  .cta:hover, .cta:focus-visible { background: var(--tan); }
+
+  /* "A note of thanks": the ribbon hangs in from the left edge. */
+  .ribbon { position: relative; display: grid; place-items: center start; width: min(24rem, 85%); margin: 3rem 0 1rem calc(50% - 50vw); text-align: left; }
+  .ribbon > :global(.ribbon-bg) { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: fill; }
+  .ribbon h2 { grid-area: 1 / 1; margin: 0; padding: .6rem 3rem .6rem 1.2rem; color: #fffaf0; font-size: clamp(1.3rem, 3.4vw, 1.8rem); text-transform: uppercase; letter-spacing: .04em; }
+  .tag { position: absolute; left: 4.5rem; top: 85%; width: 2.2rem; height: auto; }
+
+  /* The envelope. The photo sits behind the front of the envelope and slides up out of it. */
+  .mail { position: relative; display: grid; justify-items: center; width: min(30rem, 92%); margin: 0 auto; }
+  .mail.open .envelope { margin-top: 84%; } /* % of the .mail width: room for the photo that rises out */
+  .envelope { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; margin-top: 0; transition: margin-top .6s cubic-bezier(.2, .8, .2, 1); }
+  .envelope:focus-visible { outline: .2rem solid var(--brown); outline-offset: .6rem; border-radius: .5rem; }
+  .env-wrap { position: relative; z-index: 2; display: block; filter: drop-shadow(0 .5rem .6rem rgb(90 70 48 / .3)); transition: transform .5s ease; }
+  .envelope:hover .env-wrap { transform: rotate(-1.5deg) scale(1.02); }
+  .mail.open .env-wrap { transform: none; }
+  .env-wrap :global(.env-img) { display: block; width: 100%; height: auto; }
+  .env-wrap :global(.flowers) { position: absolute; left: 4%; bottom: 8%; width: 22%; height: auto; }
+  .env-wrap :global(.seal) { position: absolute; left: 50%; top: 40%; width: 13%; height: auto; transform: translateX(-50%); transition: opacity .3s, transform .4s; }
+  .mail.open .env-wrap :global(.seal) { opacity: 0; transform: translateX(-50%) scale(.6) rotate(25deg); }
+
+  .letter {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: 18%;
+    width: 68%;
+    margin: 0;
+    padding: .7rem .7rem 2.2rem;
+    background: #fffdf7;
+    box-shadow: 0 .3rem 1rem rgb(90 70 48 / .35);
+    transform: translateX(-50%) translateY(0) scale(.9) rotate(0deg);
+    opacity: 0;
+    transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .3s;
+  }
+  .letter :global(img) { display: block; width: 100%; height: auto; }
+  .mail.open .letter { opacity: 1; transform: translateX(-50%) translateY(-38%) scale(1) rotate(-2.5deg); }
+
+  .hint { margin: .5rem 0 0; font-size: .95rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--umber); transition: opacity .3s; }
+  .mail.open .hint { opacity: 0; }
+
+  /* The developer's note unfolds under the envelope once it is open. */
+  .note { width: min(30rem, 92%); max-height: 0; overflow: hidden; visibility: hidden; opacity: 0; margin: 0 auto; padding: 0 1.4rem; text-align: left; background: #fffdf7 repeating-linear-gradient(transparent 0 calc(1.55rem - 1px), rgb(202 179 148 / .55) calc(1.55rem - 1px) 1.55rem) content-box; border-radius: .3rem; box-shadow: 0 .3rem .8rem rgb(90 70 48 / .25); transform: rotate(1deg) translateY(-1rem); transition: max-height .7s ease .35s, opacity .4s .35s, transform .7s cubic-bezier(.2, .8, .2, 1) .35s, padding .7s ease .35s, margin .7s ease .35s, visibility 0s 1.1s; }
+  .mail.open .note { max-height: 30rem; visibility: visible; opacity: 1; padding: 1.1rem 1.4rem; margin: 1rem auto 0; transform: rotate(1deg); transition-delay: .35s, .35s, .35s, .35s, .35s, 0s; }
+  .note p { margin: 0; padding-bottom: 1.55rem; font-size: 1.1rem; line-height: 1.55rem; font-style: italic; color: var(--umber); }
+  .note .from { font-size: .85rem; font-style: normal; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brown); }
+  .note .sign { padding-bottom: 0; font-weight: 600; }
+  .note a { color: var(--brown); text-underline-offset: .2em; }
+
+  .thank-you { margin: 1.5rem 0 2rem; font-size: 1.3rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .contact { display: grid; justify-items: center; gap: .1rem; }
+  .contact h3 { margin: 0 0 .4rem; font-size: 1.1rem; text-transform: uppercase; letter-spacing: .06em; }
+  .contact p { margin: 0; font-size: 1.2rem; font-weight: 600; }
+  .contact a { text-decoration: none; }
+  .contact a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+  @media (max-width: 40rem) {
+    .sparkles { left: -1.8rem; }
+    .plane { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .envelope, .letter, .note, .env-wrap, .env-wrap :global(.seal), .hint { transition: none; }
+  }
+</style>
