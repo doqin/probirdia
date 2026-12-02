@@ -29,14 +29,17 @@
     {@const style = game.thumbnail ? `background-image: url(${withBase(game.thumbnail)})` : undefined}
     <li>
       {#if locks[game.slug]}
-        <div class="card landscape locked" {style} role="group" aria-label={`${game.title.en} (locked)`}>
-          <span class="pill name">{game.title.en}</span>
-          <span class="pill play">Beat “{locks[game.slug]}” to unlock</span>
+        <div class="game-card locked" role="group" aria-label={`${game.title.en} (locked)`}>
+          <span class="thumb landscape" {style}></span>
+          <span class="gtitle">{game.title.en}</span>
+          <span class="gnote">Beat “{locks[game.slug]}” to unlock</span>
         </div>
       {:else}
-        <a class="card landscape" href={withBase(`/play/?g=${game.slug}`)} {style}>
-          <span class="pill name">{game.title.en}</span>
-          <span class="pill play">Play</span>
+        <a class="game-card" href={withBase(`/play/?g=${game.slug}`)}>
+          <span class="thumb landscape" {style}>
+            <span class="play-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          </span>
+          <span class="gtitle">{game.title.en}</span>
         </a>
       {/if}
     </li>
@@ -48,12 +51,5 @@
 {/if}
 
 <style>
-  .card { position: relative; display: block; aspect-ratio: 16 / 10; text-align: center; text-decoration: none; overflow: hidden; border-radius: .4rem; }
-  .name { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 1.4rem; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
-  .play { position: absolute; left: 50%; bottom: .6rem; transform: translateX(-50%); }
-  .card:hover .name, .card:focus-visible .name { filter: brightness(1.08); }
-  .card:hover .play { background: var(--brown); color: #fff6e6; }
-  .locked { filter: grayscale(.85) brightness(.8); cursor: not-allowed; }
-  .locked .play { max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .notice { font-size: .9rem; opacity: .75; }
 </style>
