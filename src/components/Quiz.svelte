@@ -14,7 +14,8 @@
     entries,
     lang = 'en',
     onDone,
-  }: { mode: 'preview' | 'review'; entries: GlossaryEntry[]; lang?: Lang; onDone: () => void } = $props();
+    onPass,
+  }: { mode: 'preview' | 'review'; entries: GlossaryEntry[]; lang?: Lang; onDone: () => void; onPass?: () => void } = $props();
 
   /** Review only: the rows still to be asked. Starts as every entry; each redo round shrinks to the ones missed. */
   let pool = $state<GlossaryEntry[] | null>(null);
@@ -63,6 +64,8 @@
     if (!complete) return;
     checked = true;
     if (mode === 'review') {
+      // at least half right on this page earns the ding
+      if (score * 2 >= rows.length) onPass?.();
       const slugs = new Set(missed.map((e) => e.slug));
       missed = [...missed, ...rows.filter((e) => !right(e) && !slugs.has(e.slug))];
     }
