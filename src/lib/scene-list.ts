@@ -43,3 +43,39 @@ export function positionBetween(before: number | undefined, after: number | unde
   if (after === undefined) return before + 1;
   return (before + after) / 2;
 }
+
+export interface PositionUpdate {
+  id: string;
+  position: number;
+}
+
+/**
+ * Moves `id` to just before/after `targetId` in playing order and returns the
+ * position writes needed. Usually one (a half-way value); when neighbours share
+ * a position (CSV imports, duplicates) a half-way value would not move anything,
+ * so the list is renumbered instead.
+ */
+export function reorderScene(
+  ordered: SceneRow[],
+  id: string,
+  targetId: string,
+  side: 'before' | 'after',
+): PositionUpdate[] {
+  const moving = ordered.find((s) => s.id === id);
+  if (!moving || id === targetId) return [];
+  const rest = ordered.filter((s) => s.id !== id);
+  const at = rest.findIndex((s) => s.id === targetId);
+  if (at < 0) return [];
+  const slot = side === 'before' ? at : at + 1;
+  const next = [...rest.slice(0, slot), moving, ...rest.slice(slot)];
+
+  const before = next[slot - 1]?.position;
+  const after = next[slot + 1]?.position;
+  const position = positionBetween(before, after);
+  const fits = (before === undefined || position > before) && (after === undefined || position < after);
+  if (fits && Number.isFinite(position)) return [{ id, position }];
+
+  return next
+    .map((s, index) => ({ id: s.id, position: index }))
+    .filter((u) => u.position !== ordered.find((s) => s.id === u.id)?.position);
+}

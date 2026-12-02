@@ -412,6 +412,13 @@ export async function saveScene(scene: Omit<SceneRow, 'id'> & { id?: string }): 
   return data as SceneRow;
 }
 
+/** Writes only the order, so reordering never overwrites other edits. */
+export async function saveScenePositions(updates: { id: string; position: number }[]): Promise<void> {
+  const results = await Promise.all(updates.map((u) => client().from('scene').update({ position: u.position }).eq('id', u.id)));
+  const failed = results.find((r) => r.error);
+  if (failed?.error) throw failed.error;
+}
+
 export async function deleteScene(id: string): Promise<void> {
   const { error } = await client().from('scene').delete().eq('id', id);
   if (error) throw error;
