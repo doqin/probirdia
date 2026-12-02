@@ -87,6 +87,28 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); text-transform: uppercase; text-alig
   background-position: center;
 }
 
+/* Games grid card: thumbnail with the title underneath, play icon on hover (YouTube-style). */
+.game-card { display: block; text-decoration: none; color: inherit; }
+.game-card .thumb {
+  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .75rem;
+  transition: border-radius .15s, transform .15s;
+}
+.game-card .thumb::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.28); opacity: 0; transition: opacity .15s; }
+.game-card .play-icon {
+  position: absolute; left: 50%; top: 50%; z-index: 1; width: 3.4rem; height: 3.4rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--brown); color: #fff6e6;
+  transform: translate(-50%, -50%) scale(.8); opacity: 0; transition: opacity .15s, transform .15s;
+}
+.game-card .play-icon svg { width: 1.5rem; height: 1.5rem; margin-left: .15rem; fill: currentColor; }
+.game-card .gtitle { display: block; margin-top: .55rem; font-weight: 700; font-size: 1.3rem; line-height: 1.3; overflow-wrap: anywhere; }
+.game-card .gnote { display: block; margin-top: .1rem; font-size: .85rem; opacity: .75; }
+a.game-card:hover .thumb, a.game-card:focus-visible .thumb { border-radius: .3rem; }
+a.game-card:hover .thumb::after, a.game-card:focus-visible .thumb::after { opacity: 1; }
+a.game-card:hover .play-icon, a.game-card:focus-visible .play-icon { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.game-card.locked { cursor: not-allowed; }
+.game-card.locked .thumb { filter: grayscale(.85) brightness(.8); }
+@media (hover: none) { a.game-card .play-icon { opacity: .9; transform: translate(-50%, -50%) scale(.85); } }
+
 .btn {
   font: inherit;
   font-weight: 700;
