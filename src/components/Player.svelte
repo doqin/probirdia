@@ -326,6 +326,14 @@
     el.play().catch(() => {});
   };
 
+  /** Review quiz: a ding when at least half of a page is right. Same mute/first-click gate as the sfx. */
+  const playDing = () => {
+    if (!started || muted) return;
+    const el = new Audio(withBase('/audio/ding.mp3'));
+    el.volume = 0.7;
+    el.play().catch(() => {});
+  };
+
   // typing: one clip plays while a line is being printed and stops the moment it is done
   let typingEl: HTMLAudioElement | null = null;
   const typingSound = (on: boolean) => {
@@ -485,6 +493,7 @@
         mode={play.segment}
         entries={taught}
         {lang}
+        onPass={playDing}
         onDone={() => (play = play.segment === 'preview' ? finishPreview(play, game) : closeReview(play))}
       />
     {:else if isTitle}
