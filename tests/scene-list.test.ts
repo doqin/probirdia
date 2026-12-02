@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NO_CHAPTER, filterScenes, groupByChapter, orderScenes, positionBetween } from '../src/lib/scene-list';
+import { NO_CHAPTER, filterScenes, groupByChapter, orderScenes, positionBetween, reorderScene } from '../src/lib/scene-list';
 import type { SceneRow } from '../src/lib/remote';
 
 const row = (over: Partial<SceneRow>): SceneRow => ({
@@ -65,5 +65,21 @@ describe('the editor scene list', () => {
     expect(positionBetween(undefined, undefined)).toBe(0);
     // a second insert between the same pair still lands in the right place
     expect(positionBetween(1, 1.5)).toBe(1.25);
+  });
+});
+
+describe('reorderScene', () => {
+  const list = (...positions: number[]) => positions.map((position, i) => row({ id: `s${i}`, key: `k${i}`, position }));
+
+  it('writes one half-way position when neighbours are distinct', () => {
+    expect(reorderScene(list(0, 1, 2), 's2', 's1', 'before')).toEqual([{ id: 's2', position: 0.5 }]);
+    expect(reorderScene(list(0, 1, 2), 's0', 's1', 'after')).toEqual([{ id: 's0', position: 1.5 }]);
+  });
+
+  it('renumbers when positions tie, so the move still happens', () => {
+    const updates = reorderScene(list(0, 0, 0), 's2', 's1', 'before');
+    const pos = new Map([...list(0, 0, 0).map((s) => [s.id, s.position] as const), ...updates.map((u) => [u.id, u.position] as const)]);
+    const order = [...pos.entries()].sort((a, b) => a[1] - b[1]).map(([id]) => id);
+    expect(order).toEqual(['s0', 's2', 's1']);
   });
 });

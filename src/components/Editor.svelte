@@ -25,6 +25,7 @@
     sortGameRows,
     savePresentation,
     saveScene,
+    saveScenePositions,
     saveWhyItFits,
     setGameStatus,
     signInWithEmail,
@@ -43,7 +44,7 @@
   import { slugify } from '../lib/slug';
   import { withBase } from '../lib/url';
   import { canRequire } from '../lib/progress';
-  import { NO_CHAPTER, filterScenes, groupByChapter, orderScenes, positionBetween } from '../lib/scene-list';
+  import { NO_CHAPTER, filterScenes, groupByChapter, orderScenes, positionBetween, reorderScene } from '../lib/scene-list';
 
   let session = $state<Session | null>(null);
   let checking = $state(true);
@@ -323,20 +324,28 @@
     });
   }
 
-  /** Moves a screen one place up or down. Half-way positions keep it a single write. */
-  async function moveScene(row: SceneRow, direction: -1 | 1) {
-    const list = ordered;
-    const index = list.findIndex((s) => s.id === row.id);
-    const neighbour = list[index + direction];
+  /** Moves a screen one place up or down within the group the list shows, so the arrow always does what it looks like. */
+  let moveQueue: Promise<void> = Promise.resolve();
+  function moveScene(row: SceneRow, direction: -1 | 1) {
+    if (!data) return;
+    const group = groups.find((g) => g.scenes.some((s) => s.id === row.id));
+    const index = group ? group.scenes.findIndex((s) => s.id === row.id) : -1;
+    const neighbour = group?.scenes[index + direction];
     if (!neighbour) return;
-    const beyond = list[index + direction * 2];
-    const position =
-      direction === -1
-        ? positionBetween(beyond?.position, neighbour.position)
-        : positionBetween(neighbour.position, beyond?.position);
-    await guard(async () => {
-      await saveScene({ ...$state.snapshot(row), position });
-      await refresh();
+    const updates = reorderScene(ordered, row.id, neighbour.id, direction === -1 ? 'before' : 'after');
+    if (!updates.length) return;
+
+    // Show the new order at once; the writes follow in click order.
+    const positions = new Map(updates.map((u) => [u.id, u.position]));
+    data.scenes = data.scenes.map((s) => (positions.has(s.id) ? { ...s, position: positions.get(s.id)! } : s));
+
+    moveQueue = moveQueue.then(async () => {
+      try {
+        await saveScenePositions(updates);
+      } catch (e) {
+        error = (e as Error).message;
+        await refresh();
+      }
     });
   }
 
