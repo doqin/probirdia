@@ -185,10 +185,14 @@ const address = '131 Lương Như Hộc';
   /* Torn-paper label with the heading text centred on it. */
   .title-tag { position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .5rem auto 1.5rem; }
   h1, h2 { position: relative; display: inline-grid; place-items: center; margin: 0; font-size: clamp(1.5rem, 4vw, 2.2rem); }
-  h1 > span, h2 > span { grid-area: 1 / 1; position: relative; padding: 1.2rem 2.2rem; letter-spacing: .04em; color: var(--ink); }
+  h1 > span, h2 > span { grid-area: 1 / 1; position: relative; padding: 2.1rem 3rem; letter-spacing: .05em; font-weight: 900; -webkit-text-stroke: .03em currentColor; color: var(--ink); }
   h1 > :global(.paper), h2 > :global(.paper) { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: fill; }
-  .sparkles { position: absolute; left: -2.5rem; top: -.6rem; width: 2.6rem; height: auto; }
-  .plane { width: 4.5rem; height: auto; margin-left: -.5rem; }
+  /* The intro tag hugs the label so the sparkles and plane overlap its corners like the design. */
+  .intro h1 > :global(.paper) { position: absolute; inset: 0; }
+  .intro .title-tag { width: fit-content; margin-left: auto; margin-right: auto; }
+  .intro h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); }
+  .sparkles { position: absolute; left: -15%; top: -2%; width: 29%; height: auto; z-index: 1; transform: scaleY(-1); } /* design has the big star upper-right, small one lower-left */
+  .plane { position: absolute; right: -27%; top: 22%; width: 45%; height: auto; z-index: 1; }
 
   .quote { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 3rem; margin-top: 2rem; }
   .owl { width: clamp(9rem, 20vw, 12.5rem); height: auto; image-rendering: pixelated; }
@@ -201,8 +205,8 @@ const address = '131 Lương Như Hộc';
   .film-band h2 { display: block; position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: visible; font-size: clamp(1rem, 3.2vw, 1.4rem); }
   .film-band h2 > :global(.paper) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
   .film-band h2 > span { position: relative; padding: 0 1.2rem 0 3.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
-  .camera { z-index: 2; position: absolute; left: -15%; top: -30%; width: 27%; height: auto; transform: rotate(-8deg); }
-  .burst { z-index: 2; position: absolute; right: -4%; top: -30%; width: 14%; height: auto; }
+  .camera { z-index: 2; position: absolute; left: -15%; top: -30%; width: 27%; height: auto; transform: rotate(-41deg); }
+  .burst { z-index: 2; position: absolute; right: -12%; top: -28%; width: 25%; height: auto; transform: rotate(38deg); }
 
   .team { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 2rem; }
   .team li { display: grid; justify-items: center; gap: .15rem; width: 10.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.15; }
@@ -300,8 +304,10 @@ const address = '131 Lương Như Hộc';
   .contact a:hover { text-decoration: underline; text-underline-offset: .2em; }
 
   @media (max-width: 40rem) {
-    .sparkles { left: -1.8rem; }
-    .plane { display: none; }
+    .intro .title-tag { margin-inline: 2.6rem; }
+    .intro h1 > span { padding: 1.8rem 1.6rem; }
+    .sparkles { left: -13%; }
+    .plane { right: -22%; width: 38%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .envelope, .letter, .note, .env-wrap, .env-wrap :global(.seal), .hint { transition: none; }
