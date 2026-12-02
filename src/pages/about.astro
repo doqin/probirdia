@@ -27,16 +27,17 @@ import teamC from '../assets/about/team-c.webp';
 import teamD from '../assets/about/team-d.webp';
 import teamE from '../assets/about/team-e.webp';
 
-// Names are not in the Canva deck (it shows a "NAME" placeholder): add `name` to show one under the role.
-const team: { photo: ImageMetadata; role: string; name?: string }[] = [
-  { photo: teamA, role: 'Content creator' },
-  { photo: teamB, role: 'Project leader' },
-  { photo: teamC, role: 'Content creator' },
-  { photo: teamD, role: 'Game developer' },
-  { photo: teamE, role: 'Visual designer' },
+// `crop` frames each portrait so the heads line up: x/y = top-left of a 300px square cut from the 480px-wide photo (head top sits ~18% down).
+const team: { photo: ImageMetadata; role: string; name: string; id: string; crop: { x: number; y: number } }[] = [
+  { photo: teamA, role: 'Content creator', name: 'Thiện Tùng', id: '24SPA01', crop: { x: 95, y: 166 } },
+  { photo: teamB, role: 'Project leader', name: 'Văn Phú', id: '24SPA01', crop: { x: 95, y: 201 } },
+  { photo: teamC, role: 'Content creator', name: 'Mai Linh', id: '24SPA01', crop: { x: 80, y: 189 } },
+  { photo: teamD, role: 'Game developer', name: 'Đại Nghĩa', id: '24SPA01', crop: { x: 100, y: 142 } },
+  { photo: teamE, role: 'Visual designer', name: 'Thùy Trang', id: '24SPA01', crop: { x: 104, y: 177 } },
 ];
 // Full-size version for the pop-up (the grid only needs the 240px thumbnail).
 const bigs = await Promise.all(team.map((m) => getImage({ src: m.photo, width: 480 })));
+const moments = await Promise.all([momentA, momentB, group].map((src) => getImage({ src, width: 1200 })));
 const email = 'probirdia@gmail.com';
 const address = '131 Lương Như Hộc';
 ---
@@ -65,23 +66,24 @@ const address = '131 Lương Như Hộc';
     <ul class="team">
       {team.map((m, i) => (
         <li>
-          <button type="button" class="portrait" data-full={bigs[i].src} data-label={m.name ?? m.role} aria-label={`Enlarge photo: ${m.name ?? m.role}`}>
-            <Image src={m.photo} alt="" width={240} class="face" />
+          <button type="button" class="portrait" data-full={bigs[i].src} data-label={m.name} aria-label={`Enlarge photo of ${m.name}`}>
+            <span class="face" style={`--x:${(m.crop.x / 300) * 100}%;--y:${(m.crop.y / 300) * 100}%`}><Image src={m.photo} alt="" width={480} /></span>
           </button>
-          {m.name && <strong>{m.name}</strong>}
-          <span>{m.role}</span>
+          <h3>{m.name}</h3>
+          <p class="role">{m.role}</p>
+          <p class="id">Class {m.id}</p>
         </li>
       ))}
     </ul>
     <div class="moments">
       <Image src={arrowDark} alt="" width={200} class="arrow dark" />
       <div class="pair">
-        <figure class="snap a"><Image src={momentA} alt="Teammates at a table making peace signs" width={300} /></figure>
-        <figure class="snap b"><Image src={momentB} alt="The team working together in a cafe" width={300} /></figure>
+        <figure class="snap a zoom" role="button" tabindex="0" data-full={moments[0].src} data-label="Teammates at a table making peace signs"><Image src={momentA} alt="Teammates at a table making peace signs" width={300} /></figure>
+        <figure class="snap b zoom" role="button" tabindex="0" data-full={moments[1].src} data-label="The team working together in a cafe"><Image src={momentB} alt="The team working together in a cafe" width={300} /></figure>
         <Image src={starBrown} alt="" width={90} class="star one" />
       </div>
       <Image src={arrowTan} alt="" width={240} class="arrow tan" />
-      <figure class="snap big">
+      <figure class="snap big zoom" role="button" tabindex="0" data-full={moments[2].src} data-label="The five team members posing outdoors with peace signs">
         <Image src={group} alt="The five team members posing outdoors with peace signs" width={520} />
         <Image src={starTan} alt="" width={80} class="star two" />
       </figure>
@@ -111,7 +113,7 @@ const address = '131 Lương Như Hộc';
       <p class="hint" aria-hidden="true">Click the envelope</p>
       <aside class="note" id="mail-note" aria-label="A note from the developer">
         <p class="from">A note from the developer</p>
-        <p>Hi, I'm <strong>Nguyen Tuan Khang</strong>, the one who built this site: the pages, the games and the editor behind them.</p>
+        <p>Hi, I'm <strong>Tuấn Khang</strong>, the one who built this site: the pages, the games and the editor behind them.</p>
         <p>Thank you for stopping by. If something looks off or you have an idea, I'd love to hear it.</p>
         <p class="sign">— Khang · <a href="https://github.com/doqin" target="_blank" rel="noopener">github.com/doqin</a></p>
       </aside>
@@ -151,15 +153,21 @@ const address = '131 Lương Như Hộc';
         }
         return ready.get(url)!;
       };
-      document.querySelectorAll<HTMLButtonElement>('.portrait').forEach((b) => {
+      document.querySelectorAll<HTMLElement>('.portrait, .zoom').forEach((b) => {
         const url = b.dataset.full ?? '';
         b.addEventListener('pointerenter', () => load(url));
         b.addEventListener('focus', () => load(url));
-        b.addEventListener('click', async () => {
+        const open = async () => {
           await load(url);
           big.src = url;
-          cap.textContent = b.dataset.label ?? '';
+          cap.textContent = b.classList.contains('zoom') ? '' : (b.dataset.label ?? '');
+          big.alt = b.dataset.label ?? '';
+          dlg.classList.toggle('wide', b.classList.contains('zoom'));
           dlg.showModal();
+        };
+        b.addEventListener('click', open);
+        b.addEventListener('keydown', (e) => {
+          if (b.classList.contains('zoom') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); }
         });
       });
       // A click on the backdrop (the dialog element itself, outside its content) closes it.
@@ -208,19 +216,28 @@ const address = '131 Lương Như Hộc';
   .camera { z-index: 2; position: absolute; left: -15%; top: -30%; width: 27%; height: auto; transform: rotate(-41deg); }
   .burst { z-index: 2; position: absolute; right: -12%; top: -28%; width: 25%; height: auto; transform: rotate(38deg); }
 
-  .team { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 2rem; }
-  .team li { display: grid; justify-items: center; gap: .15rem; width: 10.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.15; }
-  .team strong { font-size: 1.1rem; }
+  .team { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 1rem; }
+  @media (min-width: 640px) { .team { column-gap: 2rem; } }
+  .team li { display: grid; align-content: start; justify-items: center; gap: .2rem; width: 10.5rem; min-width: 0; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+  .team h3, .team p { margin: 0; }
+  .team h3 { font-size: 1.4rem; font-weight: 800; line-height: 1.1; text-wrap: balance; }
+  .team .role { font-size: .95rem; font-weight: 500; color: var(--umber); text-wrap: balance; }
+  .team .id { margin-top: .15rem; font-size: .875rem; font-weight: 500; letter-spacing: .04em; color: var(--umber); }
   .portrait { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 50%; transition: transform .2s; }
   .portrait:hover { transform: scale(1.05) rotate(-2deg); }
   .portrait:focus-visible { outline: .2rem solid var(--brown); outline-offset: .3rem; }
   #portrait-view { position: fixed; margin: auto; padding: .8rem .8rem 1rem; border: 0; border-radius: .4rem; background: #fffdf7; box-shadow: 0 1rem 3rem rgb(0 0 0 / .4); max-width: min(92vw, 30rem); max-height: 92vh; text-align: center; overflow: visible; }
+  #portrait-view.wide { max-width: min(94vw, 64rem); width: min(94vw, 64rem); }
+  #portrait-view p:empty { display: none; }
+  .zoom { cursor: zoom-in; }
+  .zoom:focus-visible { outline: .2rem solid var(--brown); outline-offset: .3rem; }
   #portrait-view::backdrop { background: rgb(40 28 14 / .65); }
   #portrait-view img { display: block; width: 100%; max-height: 75vh; object-fit: contain; }
   #portrait-view p { margin: .6rem 0 0; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--umber); }
   #portrait-view form { position: absolute; top: -1rem; right: -1rem; margin: 0; }
   #portrait-view .close { width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%; background: var(--brown); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
-  .face { width: 9.5rem; height: 9.5rem; margin-bottom: .6rem; border-radius: 50%; object-fit: cover; object-position: 50% 25%; box-shadow: 0 0 0 .3rem var(--cream); }
+  .face { display: block; position: relative; overflow: hidden; width: 9.5rem; height: 9.5rem; margin-bottom: .6rem; border-radius: 50%; box-shadow: 0 0 0 .3rem var(--cream); }
+  .face :global(img) { position: absolute; left: calc(var(--x) * -1); top: calc(var(--y) * -1); width: 160%; max-width: none; height: auto; }
 
   /* Photo row: one 872x361 canvas measured off the Canva page, everything placed in % so it scales as a unit. */
   .moments { position: relative; width: 100%; max-width: 62rem; aspect-ratio: 872 / 361; margin: 3rem auto 0; }
