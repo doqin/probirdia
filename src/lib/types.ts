@@ -166,6 +166,8 @@ export interface SceneRule {
   nametag?: NametagShift;
   /** Background music for these scenes (a key of `music`); stays playing across scenes with the same track. */
   music?: string;
+  /** A short sound played once each time these scenes start (a key of `music`). */
+  sfx?: string;
 }
 export const SFX_NAMES = ['hover', 'select', 'correct', 'wrong', 'typing'] as const;
 export type SfxName = (typeof SFX_NAMES)[number];

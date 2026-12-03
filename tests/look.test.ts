@@ -35,3 +35,19 @@ describe('name tag position', () => {
     expect(p.scenes[0].nametag).toEqual({});
   });
 });
+
+describe('scene start sound', () => {
+  const base = { ...emptyPresentation(), music: { ding: { file: '/a.mp3' } } };
+
+  it('round-trips through a screen rule and applies only to that screen', () => {
+    const p = withSceneLook(base, 'a', { ...sceneLook(base, 'a'), sfx: 'ding' });
+    expect(sceneLook(p, 'a').sfx).toBe('ding');
+    expect(resolveScene(p, 'a').sfx).toBe('ding');
+    expect(resolveScene(p, 'b').sfx).toBeUndefined();
+  });
+
+  it('is left out of the rule when empty', () => {
+    const p = withSceneLook(base, 'a', sceneLook(base, 'a'));
+    expect(p.scenes[0].sfx).toBeUndefined();
+  });
+});

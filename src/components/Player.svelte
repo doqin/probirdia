@@ -334,6 +334,20 @@
     el.play().catch(() => {});
   };
 
+  // scene start: the screen's own sound effect, once per screen entered
+  let sfxScene: string | null = null;
+  $effect(() => {
+    const id = scene.id;
+    const key = view.sfx;
+    if (id === sfxScene) return;
+    sfxScene = id;
+    const def = key ? musicDefs?.[key] : undefined;
+    if (!def || !untrack(() => started && !muted)) return;
+    const el = new Audio(withBase(def.file));
+    el.volume = 0.7;
+    el.play().catch(() => {});
+  });
+
   // typing: one clip plays while a line is being printed and stops the moment it is done
   let typingEl: HTMLAudioElement | null = null;
   const typingSound = (on: boolean) => {

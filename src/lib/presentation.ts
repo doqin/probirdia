@@ -11,6 +11,8 @@ export interface ResolvedScene {
   noteOn?: string;
   headingInArt: boolean;
   music?: string;
+  /** Sound played once when the scene starts (a key of the game's `music`). */
+  sfx?: string;
   /** Multipliers on the default text size (1 = default). */
   size: Record<TextKind, number>;
   /** Where the answer cards sit (percent of the stage). */
@@ -38,6 +40,7 @@ export function resolveScene(presentation: Presentation | undefined, sceneId: st
     if (rule.noteOn !== undefined) out.noteOn = rule.noteOn;
     if (rule.headingInArt !== undefined) out.headingInArt = rule.headingInArt;
     if (rule.music !== undefined) out.music = rule.music;
+    if (rule.sfx !== undefined) out.sfx = rule.sfx;
     for (const k of ['x', 'y', 'width'] as const) {
       const v = rule.options?.[k];
       if (typeof v === 'number' && Number.isFinite(v)) out.options[k] = v;
