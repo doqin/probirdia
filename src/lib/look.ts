@@ -10,6 +10,8 @@ export interface SceneLook {
   right: string | null;
   /** Background music key (a key of the game's `music`), or '' for none. */
   music: string;
+  /** Sound effect played once when the screen starts (a key of `music`), or '' for none. */
+  sfx: string;
   /** Text size in percent of the default, per kind of text; absent = default. */
   size: Partial<Record<TextKind, number>>;
   /** Where the answer cards sit; absent values use the default place. */
@@ -41,11 +43,12 @@ const blank = (p: Presentation | null | undefined): Presentation => ({
 
 /** Every rule that names this screen, later rules winning. */
 export function sceneLook(presentation: Presentation | null | undefined, key: string): SceneLook {
-  const out: SceneLook = { stage: '', left: null, right: null, music: '', size: {}, options: {}, nametag: {} };
+  const out: SceneLook = { stage: '', left: null, right: null, music: '', sfx: '', size: {}, options: {}, nametag: {} };
   for (const rule of presentation?.scenes ?? []) {
     if (rule.ids !== '*' && !rule.ids.includes(key)) continue;
     if (rule.stage) out.stage = rule.stage;
     if (rule.music !== undefined) out.music = rule.music;
+    if (rule.sfx !== undefined) out.sfx = rule.sfx;
     if (rule.size) out.size = { ...out.size, ...rule.size };
     if (rule.options) out.options = { ...out.options, ...rule.options };
     if (rule.nametag) out.nametag = { ...out.nametag, ...rule.nametag };
@@ -73,6 +76,7 @@ export function withSceneLook(
     stage: look.stage || undefined,
     characters: { left: look.left, right: look.right },
     music: look.music || undefined,
+    sfx: look.sfx || undefined,
     size: Object.fromEntries(Object.entries(look.size ?? {}).filter(([, v]) => v && v !== 100)) as SceneLook['size'],
     options: Object.fromEntries(
       Object.entries(look.options ?? {}).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)),
@@ -167,7 +171,7 @@ export function withoutMusic(presentation: Presentation | null | undefined, key:
   const next = blank(presentation);
   const { [key]: _gone, ...rest } = next.music ?? {};
   next.music = rest;
-  next.scenes = next.scenes.map((rule) => (rule.music === key ? { ...rule, music: undefined } : rule));
+  next.scenes = next.scenes.map((rule) => (rule.music === key || rule.sfx === key ? { ...rule, music: rule.music === key ? undefined : rule.music, sfx: rule.sfx === key ? undefined : rule.sfx } : rule));
   if (next.proverbSting === key) next.proverbSting = undefined;
   if (next.sfx) next.sfx = Object.fromEntries(Object.entries(next.sfx).filter(([, v]) => v !== key));
   return next;

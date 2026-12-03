@@ -14,7 +14,7 @@
     stages = [],
     characters = [],
     musics = [],
-    look = { stage: '', left: null, right: null, music: '', size: {}, options: {}, nametag: {} },
+    look = { stage: '', left: null, right: null, music: '', sfx: '', size: {}, options: {}, nametag: {} },
     gameSlug = 'game',
     saving = false,
     onSave,
@@ -218,6 +218,17 @@
       <label>
         <span>Music on this screen</span>
         <select bind:value={draftLook.music}>
+          <option value="">(none)</option>
+          {#each musics as key (key)}
+            <option value={key}>{key}</option>
+          {/each}
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>
+        <span>Sound effect at the start</span>
+        <select bind:value={draftLook.sfx}>
           <option value="">(none)</option>
           {#each musics as key (key)}
             <option value={key}>{key}</option>

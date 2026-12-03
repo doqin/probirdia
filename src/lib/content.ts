@@ -202,6 +202,7 @@ function loadPresentation(slug: string, scenes: Record<string, Scene>, opts: Pre
       else if (typeof v !== 'number' || !Number.isFinite(v)) bad(`${r}: nametag.${k} must be a number`);
     }
     if (rule.music && !(rule.music in (p.music ?? {}))) bad(`${r}: unknown music "${rule.music}"`);
+    if (rule.sfx && !(rule.sfx in (p.music ?? {}))) bad(`${r}: unknown sound "${rule.sfx}" in sfx`);
     if (rule.noteOn && !(rule.noteOn in p.props)) bad(`${r}: unknown prop "${rule.noteOn}" in noteOn`);
   });
 
